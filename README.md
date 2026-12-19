@@ -24,61 +24,141 @@ Capture screenshots of the waveform and save the simulation logs. These will be 
 # Verilog Code
 # 4 bit Ripple Adder using Task
 // 4-bit Ripple Carry Adder using Task
+```verilog
+
+`timescale 1ns/1ps
+
 module ripple_adder_task (
     input [3:0] A, B,
     input Cin,
     output reg [3:0] Sum,
     output reg Cout
 );
-    reg c;
-    integer i;
 
-    task full_adder;
-        input a, b, cin;
-        output s, cout;
-        begin
-        ///
-        end
-    endtask
+reg c;
+integer i;
 
-    always @(*) 
+
+task full_adder;
+    input a, b, cin;
+    output s, cout;
     begin
-        c = Cin;
-        for (i = 0; i < 4; i = i + 1) begin
-            full_adder(A[i], B[i], c, Sum[i], c);
-        end
-        Cout = c;
+        s = a ^ b ^ cin;                   
+        cout = (a & b) | (b & cin) | (a & cin); 
+    end
+endtask
+
+always @(*) begin
+    c = Cin;
+    for (i = 0; i < 4; i = i + 1) begin
+        full_adder(A[i], B[i], c, Sum[i], c);
+    end
+    Cout = c;
+end
+
+endmodule
+```
+
+# Test Bench
+```verilog
+
+module ripple_tb;
+reg [3:0] A, B;
+reg Cin;
+wire [3:0] Sum;
+wire Cout;
+
+ripple uut (
+.A(A),
+.B(B),
+.Cin(Cin),
+.Sum(Sum),
+.Cout(Cout)
+    );
+
+    initial begin
+        A = 4'b0000;
+        B = 4'b0000;
+        Cin = 0;
+        #10 
+        A = 4'b0011; 
+        B = 4'b0101; 
+        Cin = 0;
+        #10 
+        A = 4'b1111; 
+        B = 4'b0001; 
+        Cin = 1;
+        #10 
+        A = 4'b1010; 
+        B = 4'b0101; 
+        Cin = 0;
+        #10 
+        A = 4'b1111; 
+        B = 4'b1111; 
+        Cin = 0;
+        #10 
+        $finish;
     end
 endmodule
 
-
-# Test Bench
+```
 
 # Output Waveform
+<img width="1920" height="700" alt="Screenshot 2025-10-03 163257" src="https://github.com/user-attachments/assets/149c837b-71d2-4f3c-97b5-5bb0ada97516" />
+
 
 # 4 bit Ripple counter using Function
 // 4-bit Ripple Counter using Function
+```verilog
 module ripple_counter_func (
     input clk, rst,
     output reg [3:0] Q
 );
 
     function [3:0] count;
-     ///
+        input [3:0] val;
+        begin
+            count = val + 1;
+        end
     endfunction
 
     always @(posedge clk or posedge rst) begin
         if (rst)
             Q <= 4'b0000;
         else
-            Q <= count(Q);  // use function to increment
+            Q <= count(Q);
     end
 endmodule
+```
 
 # Test Bench
+```verilog
+module ripple_counter_func_tb;
+    reg clk_t, rst_t;
+    wire [3:0] Q_t;
+
+    ripple_counter_func uut (
+        .clk(clk_t),
+        .rst(rst_t),
+        .Q(Q_t)
+    );
+
+    initial clk_t = 0;
+    always #5 clk_t = ~clk_t;
+
+    initial begin
+        rst_t = 1;
+        #15 
+        rst_t = 0;
+        #100 
+        $finish;
+    end
+endmodule
+```
 
 
 # Output Waveform 
+![WhatsApp Image 2025-10-07 at 11 19 15_01a0f841](https://github.com/user-attachments/assets/99b567c3-b667-4d54-a8f6-554c233ce8d2)
 
 
 # Conclusion
